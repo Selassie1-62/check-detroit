@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T05:46:40.361Z",
+  "updatedAt": "2026-11-30T07:30:03.277Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,60 +7,60 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-11-30T05:42:00Z",
+      "time": "2026-11-30T07:24:00Z",
       "gustHour": false,
       "wind": 16,
-      "dir": 190,
-      "gust": 22,
-      "tempC": 9.8
+      "dir": 170,
+      "gust": 21,
+      "tempC": 9
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-11-30T05:42:00Z",
+      "time": "2026-11-30T07:24:00Z",
       "gustHour": false,
       "wind": 11,
-      "dir": 180,
-      "gust": 18,
-      "tempC": 9.1
+      "dir": 170,
+      "gust": 17,
+      "tempC": 8.3
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2026-11-30T05:42:00Z",
+      "time": "2026-11-30T07:24:00Z",
       "gustHour": false,
-      "wind": 12,
-      "dir": 210,
-      "gust": 16,
-      "tempC": 9.1
+      "wind": 7,
+      "dir": 190,
+      "gust": 9,
+      "tempC": 8
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-11-30T05:42:00Z",
+      "time": "2026-11-30T07:24:00Z",
       "gustHour": false,
-      "wind": 10,
-      "dir": 190,
-      "gust": 12,
-      "tempC": 7.2
+      "wind": 11,
+      "dir": 180,
+      "gust": 15,
+      "tempC": 6.7
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-11-30T05:36:00Z",
+      "time": "2026-11-30T07:18:00Z",
       "gustHour": false,
-      "wind": 6,
-      "dir": 160,
-      "gust": 10,
-      "tempC": 6.2
+      "wind": 7,
+      "dir": 140,
+      "gust": 9,
+      "tempC": 6
     }
   ]
 }
