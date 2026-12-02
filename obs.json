@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T01:10:06.797Z",
+  "updatedAt": "2026-12-02T03:51:13.003Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,60 +7,60 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-12-02T01:00:00Z",
+      "time": "2026-12-02T03:48:00Z",
       "gustHour": false,
-      "wind": 20,
+      "wind": 21,
       "dir": 190,
-      "gust": 26,
-      "tempC": 8.9
+      "gust": 28,
+      "tempC": 9.2
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-12-02T01:06:00Z",
+      "time": "2026-12-02T03:48:00Z",
       "gustHour": false,
-      "wind": 14,
+      "wind": 15,
       "dir": 180,
       "gust": 24,
-      "tempC": 8.6
+      "tempC": 9
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2026-12-02T01:06:00Z",
+      "time": "2026-12-02T03:42:00Z",
       "gustHour": false,
-      "wind": 15,
-      "dir": 210,
-      "gust": 22,
-      "tempC": 9.9
+      "wind": 13,
+      "dir": 200,
+      "gust": 18,
+      "tempC": 10.2
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-12-02T01:06:00Z",
+      "time": "2026-12-02T03:42:00Z",
       "gustHour": false,
-      "wind": 16,
-      "dir": 190,
-      "gust": 21,
-      "tempC": 8.4
+      "wind": 15,
+      "dir": 180,
+      "gust": 18,
+      "tempC": 8.6
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-12-02T01:00:00Z",
+      "time": "2026-12-02T03:42:00Z",
       "gustHour": false,
-      "wind": 6,
-      "dir": 160,
-      "gust": 10,
-      "tempC": 8.6
+      "wind": 7,
+      "dir": 170,
+      "gust": 12,
+      "tempC": 9
     }
   ]
 }
