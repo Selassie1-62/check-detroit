@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T10:37:12.877Z",
+  "updatedAt": "2026-12-04T19:39:55.014Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,24 +7,24 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-12-04T10:30:00Z",
+      "time": "2026-12-04T19:36:00Z",
       "gustHour": false,
-      "wind": 4,
-      "dir": 150,
-      "gust": 6,
-      "tempC": 10.8
+      "wind": 6,
+      "dir": 90,
+      "gust": 8,
+      "tempC": 8.4
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-12-04T10:30:00Z",
+      "time": "2026-12-04T19:30:00Z",
       "gustHour": false,
       "wind": 4,
-      "dir": 140,
-      "gust": 6,
-      "tempC": 11.9
+      "dir": 110,
+      "gust": 8,
+      "tempC": 8.6
     },
     {
       "key": "calais",
@@ -38,24 +38,24 @@
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-12-04T10:30:00Z",
+      "time": "2026-12-04T19:30:00Z",
       "gustHour": false,
-      "wind": 5,
+      "wind": 8,
       "dir": 90,
-      "gust": 7,
-      "tempC": 11.1
+      "gust": 10,
+      "tempC": 8.7
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-12-04T10:24:00Z",
+      "time": "2026-12-04T19:30:00Z",
       "gustHour": false,
-      "wind": 7,
-      "dir": 140,
-      "gust": 9,
-      "tempC": 10.4
+      "wind": 3,
+      "dir": 110,
+      "gust": 5,
+      "tempC": 8.7
     }
   ]
 }
