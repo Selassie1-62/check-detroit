@@ -19,6 +19,9 @@ export const SPOTS = [
   // Prone : à Wimereux, une petite houle longue suffit avec vent de terre (sessions du 31/10 : 0,15 m / 11,6 s et du 11/11 : ~0,35 m / 11-12 s).
   { id: "wimereux", name: "Wimereux · La Rochette · Pointe aux Oies", short: "Wimereux", lat: 50.81, lon: 1.54, facing: 270, current: { flood: 0, lagH: 2 },
     longSwell: { minT: 9, maybeHs: 0.15, goHs: 0.4 },
+    // Sous-spots (Henry, 03/12/2026) : par vent de SE, très propre au club de voile et surtout à La Rochette,
+    // mais la Pointe aux Oies prend le vent de travers. Elle ne marche que si le vent y est bien de terre (E-ESE).
+    sub: { name: "Pointe aux Oies", offshore: [60, 120], best: "La Rochette ou le club de voile" },
     // Marée (Henry, 19/11/2026) : priorité à la fin du montant et surtout au début du descendant. Fenêtre « douce » :
     // hors de la fenêtre, le GO est ramené à Limite (pas exclu).
     tideProne: { from: -120, to: 150, soft: true, label: "fin du montant et début du descendant (PM −2 h → PM +2 h 30)",
@@ -230,13 +233,17 @@ export function buildHours(raw) {
       const vW = (m) => (leadH <= 48 ? VSHORT[m.key] ?? m.weight : m.weight);
       const W = (f) => w.map((m) => ({ v: h.wind[m.key][f], w: wW(m) }));
       const V = (f) => v.map((m) => ({ v: h.wave[m.key][f], w: vW(m) }));
-      // Houle : si les modèles voient des houles de directions différentes (écart > 60°), on ne fait pas la moyenne
-      // des directions (elle donnerait une houle qui n'existe pas) : on garde celles qui arrivent face au spot (±75°).
+      // Houle : si les modèles voient des houles de directions différentes (écart > 40°), on ne fait pas la moyenne
+      // des directions (elle donnerait une houle qui n'existe pas) : on garde celles qui arrivent face au spot (±75°),
+      // et parmi elles les vraies houles (≥ 7 s). 03/12/2026 : EWAM classait en « houle » une mer de N à 5 s,
+      // MARC voyait la houle d'OSO à 9,2 s ; Wimereux était très propre.
       let vs = v.filter((m) => h.wave[m.key].swd != null && h.wave[m.key].swh != null);
       const sds = vs.map((m) => h.wave[m.key].swd);
-      if (sds.length > 1 && Math.max(...sds.flatMap((a) => sds.map((b) => angDiff(a, b)))) > 60) {
+      if (sds.length > 1 && Math.max(...sds.flatMap((a) => sds.map((b) => angDiff(a, b)))) > 40) {
         const faced = vs.filter((m) => angDiff(h.wave[m.key].swd, s.facing) <= 75);
         if (faced.length) vs = faced;
+        const longP = vs.filter((m) => (h.wave[m.key].swp ?? 0) >= 7);
+        if (longP.length) vs = longP;
       }
       const VS = (f) => vs.map((m) => ({ v: h.wave[m.key][f], w: vW(m) }));
       h.c = {
@@ -335,7 +342,7 @@ export function evalProne(c, spot) {
     if (heff >= LS.goHs) level = "go";
     else if (heff >= LS.maybeHs && level === "no") { level = "maybe"; }
   }
-  const why = [`houle ${round(heff)} m · ${round(swp, 0)} s ${compass(swd)}${c.swpBy && c.swpBy.ewam != null && c.swpBy.marc != null ? ` (EWAM ${round(c.swpBy.ewam, 0)} s corrigé, MARC ${round(c.swpBy.marc, 0)} s)` : ""}`, `${round(P)} kW/m`, `vent ${round(w, 0)} nds ${compass(c.wdir)} ${st.label || ""}`.trim()];
+  const why = [`houle ${round(heff)} m · ${round(swp, 0)} s ${compass(swd)}${c.swpBy && c.swpBy.ewam != null && c.swpBy.marc != null ? (c.swellModels && c.swellModels.length === 1 ? ` (houle vue par ${c.swellModels[0] === "marc" ? "MARC" : "EWAM"} ; l'autre modèle voyait une mer courte de ${round(c.swellModels[0] === "marc" ? c.swpBy.ewam : c.swpBy.marc, 0)} s)` : ` (EWAM ${round(c.swpBy.ewam, 0)} s, MARC ${round(c.swpBy.marc, 0)} s)`) : ""}`, `${round(P)} kW/m`, `vent ${round(w, 0)} nds ${compass(c.wdir)} ${st.label || ""}`.trim()];
   if (extraWhy) why.unshift(extraWhy);
   if (outSector) why.unshift(`houle de ${compass(swd)} : ne rentre pas (houle d'ouest uniquement)`);
   // Mer saturée (Wimereux, 20/11/2026 8 h : 1,7 m dont 1,4 m de mer du vent à 5 s sur 1,1 m de houle à 12,7 s →
@@ -356,6 +363,8 @@ export function evalProne(c, spot) {
     else why.push(`bonne marée : ${TP.label}`);
   }
   if (heff > T.maxHs) why.push("trop gros");
+  if (spot.sub && level !== "no" && c.wind >= 5 && c.wdir != null && !inRange(c.wdir, spot.sub.offshore))
+    why.push(`${spot.sub.name} : vent de travers, préfère ${spot.sub.best}`);
   const foil = level === "no" ? null : foilFor("prone", { heff, T: swp });
   if (foil) why.push(`foil ${foil.label}${foil.note ? ` — ${foil.note}` : ""}`);
   return { level, score: Math.min(100, Math.round((P / 3) * 60 + (clean ? 30 : 0) + Math.min(10, swp))), P: round(P), heff: round(heff), swp: round(swp, 0), foil, why };
