@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T16:23:31.179Z",
+  "updatedAt": "2026-12-17T20:43:16.269Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,60 +7,60 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-12-17T15:54:00Z",
+      "time": "2026-12-17T20:36:00Z",
       "gustHour": false,
-      "wind": 11,
-      "dir": 170,
-      "gust": 13,
-      "tempC": 7.6
+      "wind": 15,
+      "dir": 160,
+      "gust": 18,
+      "tempC": 7.7
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-12-17T15:54:00Z",
+      "time": "2026-12-17T20:36:00Z",
       "gustHour": false,
-      "wind": 8,
-      "dir": 160,
-      "gust": 13,
-      "tempC": 7.9
+      "wind": 11,
+      "dir": 150,
+      "gust": 16,
+      "tempC": 7.5
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2026-12-17T15:54:00Z",
+      "time": "2026-12-17T20:36:00Z",
       "gustHour": false,
       "wind": 6,
-      "dir": 140,
+      "dir": 110,
       "gust": 8,
-      "tempC": 6.8
+      "tempC": 6
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-12-17T15:54:00Z",
+      "time": "2026-12-17T20:36:00Z",
       "gustHour": false,
-      "wind": 7,
+      "wind": 10,
       "dir": 140,
-      "gust": 9,
-      "tempC": 8.7
+      "gust": 13,
+      "tempC": 7.5
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-12-17T15:48:00Z",
+      "time": "2026-12-17T20:30:00Z",
       "gustHour": false,
-      "wind": 4,
-      "dir": 150,
+      "wind": 6,
+      "dir": 130,
       "gust": 8,
-      "tempC": 8.2
+      "tempC": 6.6
     }
   ]
 }
