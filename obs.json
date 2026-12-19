@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T21:47:26.893Z",
+  "updatedAt": "2026-12-19T01:07:06.207Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,60 +7,60 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-12-18T21:42:00Z",
+      "time": "2026-12-19T01:00:00Z",
       "gustHour": false,
-      "wind": 24,
-      "dir": 190,
-      "gust": 30,
-      "tempC": 9.5
+      "wind": 22,
+      "dir": 180,
+      "gust": 29,
+      "tempC": 7.7
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-12-18T21:42:00Z",
+      "time": "2026-12-19T01:00:00Z",
       "gustHour": false,
-      "wind": 13,
-      "dir": 180,
-      "gust": 21,
-      "tempC": 8.7
+      "wind": 15,
+      "dir": 170,
+      "gust": 22,
+      "tempC": 7.2
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2026-12-18T21:42:00Z",
+      "time": "2026-12-19T01:00:00Z",
       "gustHour": false,
-      "wind": 12,
-      "dir": 200,
-      "gust": 17,
-      "tempC": 8.5
+      "wind": 17,
+      "dir": 180,
+      "gust": 22,
+      "tempC": 7.9
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-12-18T21:42:00Z",
+      "time": "2026-12-19T01:00:00Z",
       "gustHour": false,
-      "wind": 12,
-      "dir": 180,
-      "gust": 17,
-      "tempC": 8.6
+      "wind": 13,
+      "dir": 160,
+      "gust": 21,
+      "tempC": 7.7
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-12-18T21:36:00Z",
+      "time": "2026-12-19T00:54:00Z",
       "gustHour": false,
-      "wind": 7,
+      "wind": 10,
       "dir": 160,
-      "gust": 10,
-      "tempC": 7.4
+      "gust": 15,
+      "tempC": 7.5
     }
   ]
 }
