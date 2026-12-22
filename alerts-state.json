@@ -1,8 +1,4 @@
 {
-  "prone|wissant|2026-12-20": 1797500839317,
-  "prone|hardelot|2026-12-17|rappel": 1797500839317,
-  "prone|equihen|2026-12-17|rappel": 1797500839317,
-  "prone|boulogne|2026-12-17|rappel": 1797500839317,
   "downwind|gn-sangatte|2026-12-19": 1797530102552,
   "prone|wimereux|2026-12-21": 1797571232147,
   "prone|calais|2026-12-21": 1797571232147,
@@ -22,5 +18,7 @@
   "prone|boulogne|2026-12-21|rappel": 1797831496049,
   "prone|wimereux|2026-12-21|rappel": 1797831496049,
   "downwind|wimereux-audresselles|2026-12-21|rappel": 1797831496049,
-  "downwind|gn-sangatte|2026-12-23": 1797866203815
+  "downwind|gn-sangatte|2026-12-23": 1797866203815,
+  "downwind|gn-sangatte|2026-12-24": 1797957888023,
+  "downwind|wimereux-audresselles|2026-12-24": 1797957888023
 }
