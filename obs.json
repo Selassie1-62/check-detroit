@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T02:33:47.044Z",
+  "updatedAt": "2026-12-26T09:39:05.163Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,47 +7,47 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2026-12-26T02:30:00Z",
+      "time": "2026-12-26T09:30:00Z",
       "gustHour": false,
-      "wind": 20,
-      "dir": 190,
-      "gust": 25,
-      "tempC": 10.3
+      "wind": 24,
+      "dir": 220,
+      "gust": 32,
+      "tempC": 11.1
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2026-12-26T02:30:00Z",
+      "time": "2026-12-26T09:30:00Z",
       "gustHour": false,
-      "wind": 12,
-      "dir": 190,
-      "gust": 21,
-      "tempC": 10.2
+      "wind": 17,
+      "dir": 200,
+      "gust": 25,
+      "tempC": 10.5
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2026-12-26T02:24:00Z",
+      "time": "2026-12-26T09:30:00Z",
       "gustHour": false,
-      "wind": 10,
+      "wind": 14,
       "dir": 210,
-      "gust": 14,
-      "tempC": 11.3
+      "gust": 22,
+      "tempC": 11.1
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2026-12-26T02:30:00Z",
+      "time": "2026-12-26T09:30:00Z",
       "gustHour": false,
-      "wind": 10,
-      "dir": 190,
-      "gust": 14,
+      "wind": 12,
+      "dir": 200,
+      "gust": 19,
       "tempC": 11
     },
     {
@@ -55,12 +55,12 @@
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2026-12-26T02:24:00Z",
+      "time": "2026-12-26T09:24:00Z",
       "gustHour": false,
-      "wind": 5,
-      "dir": 180,
-      "gust": 8,
-      "tempC": 11.1
+      "wind": 9,
+      "dir": 210,
+      "gust": 15,
+      "tempC": 10.7
     }
   ]
 }
