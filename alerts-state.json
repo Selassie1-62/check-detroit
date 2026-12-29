@@ -1,9 +1,4 @@
 {
-  "downwind|wimereux-audresselles|2026-12-25": 1798137832659,
-  "downwind|hardelot-portel|2026-12-25": 1798137832659,
-  "downwind|gn-sangatte|2026-12-26": 1798137832659,
-  "downwind|wimereux-audresselles|2026-12-26": 1798137832659,
-  "downwind|hardelot-portel|2026-12-26": 1798137832659,
   "downwind|gn-sangatte|2026-12-26|rappel": 1798278977553,
   "downwind|wimereux-audresselles|2026-12-26|rappel": 1798278977553,
   "downwind|hardelot-portel|2026-12-26|rappel": 1798278977553,
@@ -22,5 +17,6 @@
   "downwind|gn-sangatte|2026-12-29|rappel": 1798527869308,
   "downwind|gn-sangatte|2026-12-31": 1798564499108,
   "prone|equihen|2027-01-01": 1798564499108,
-  "prone|boulogne|2027-01-01": 1798564499108
+  "prone|boulogne|2027-01-01": 1798564499108,
+  "prone|hardelot|2027-01-01": 1798587388561
 }
