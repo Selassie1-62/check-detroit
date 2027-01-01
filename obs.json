@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T09:33:05.451Z",
+  "updatedAt": "2027-01-01T18:01:41.331Z",
   "source": "Météo-France, données d'observation (DPObs)",
   "stations": [
     {
@@ -7,60 +7,60 @@
       "label": "Cap Gris-Nez (Audinghen)",
       "id": "62054001",
       "name": "CAP-GRIS-NEZ",
-      "time": "2027-01-01T09:12:00Z",
+      "time": "2027-01-01T17:54:00Z",
       "gustHour": false,
-      "wind": 23,
-      "dir": 160,
-      "gust": 31,
-      "tempC": 2.9
+      "wind": 37,
+      "dir": 320,
+      "gust": 49,
+      "tempC": 5.6
     },
     {
       "key": "boulogne",
       "label": "Boulogne (sémaphore)",
       "id": "62160001",
       "name": "BOULOGNE-SEM",
-      "time": "2027-01-01T09:24:00Z",
+      "time": "2027-01-01T17:54:00Z",
       "gustHour": false,
-      "wind": 23,
-      "dir": 150,
-      "gust": 35,
-      "tempC": 1.5
+      "wind": 29,
+      "dir": 320,
+      "gust": 44,
+      "tempC": 5.1
     },
     {
       "key": "calais",
       "label": "Calais",
       "id": "62548002",
       "name": "CALAIS-MARCK",
-      "time": "2027-01-01T09:24:00Z",
+      "time": "2027-01-01T17:54:00Z",
       "gustHour": false,
-      "wind": 21,
-      "dir": 150,
-      "gust": 28,
-      "tempC": 3.5
+      "wind": 31,
+      "dir": 340,
+      "gust": 39,
+      "tempC": 5.9
     },
     {
       "key": "dunkerque",
       "label": "Dunkerque",
       "id": "59183001",
       "name": "DUNKERQUE",
-      "time": "2027-01-01T09:24:00Z",
+      "time": "2027-01-01T17:54:00Z",
       "gustHour": false,
-      "wind": 17,
-      "dir": 150,
-      "gust": 24,
-      "tempC": 4.5
+      "wind": 26,
+      "dir": 330,
+      "gust": 33,
+      "tempC": 6.6
     },
     {
       "key": "touquet",
       "label": "Le Touquet",
       "id": "62826001",
       "name": "LE-TOUQUET",
-      "time": "2027-01-01T09:18:00Z",
+      "time": "2027-01-01T17:48:00Z",
       "gustHour": false,
-      "wind": 16,
-      "dir": 150,
-      "gust": 24,
-      "tempC": 3.3
+      "wind": 33,
+      "dir": 330,
+      "gust": 45,
+      "tempC": 5.7
     }
   ]
 }
