@@ -1,0 +1,9 @@
+Check Détroit — copie de référence du dépôt GitHub au 2 janvier 2027 (+ recentrage surf du soir)
+https://github.com/Selassie1-62/check-detroit
+
+À la racine du dépôt : tous les fichiers de ce dossier (sauf les sous-dossiers ci-dessous).
+workflows\  -> vont dans .github/workflows sur GitHub (déjà en ligne, ne pas renvoyer sauf modification)
+supabase\   -> script SQL à lancer dans Supabase (SQL Editor), déjà fait
+docs\       -> documents (PDF multi-utilisateurs, code du widget iPhone)
+
+Recentrage surf (2 janvier, soir) : logic.js, index.html, briefing.js, compte.html et alert.mjs sont à envoyer à la racine du dépôt.

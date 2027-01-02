@@ -1,7 +1,7 @@
 // Beach marshal : le briefing des 3 prochaines heures, juste avant de se mettre à l'eau.
 // Sources : AROME HD (Météo-France, pas de 15 min) via Open-Meteo pour le vent, les rafales et les averses ;
 // marée et température de l'eau du Check ; vent mesuré aux sémaphores pour juger si la prévision colle à la réalité.
-import { compass, shoreType, angDiff, toLocalIso, gearFor, TIDE_LAG_MIN } from "./logic.js?v=29";
+import { compass, shoreType, angDiff, toLocalIso, gearFor, TIDE_LAG_MIN } from "./logic.js?v=30";
 
 const W = "https://api.open-meteo.com/v1/forecast";
 const r0 = (x) => Math.round(x);
@@ -55,7 +55,7 @@ function suit(sst) {
 /**
  * @param o.spot spot (SPOTS), o.hours heures du Check pour ce spot, o.now Date,
  *        o.nc résultat de fetchNowcast, o.obs stations mesurées proches (déjà triées), o.days lever/coucher,
- *        o.kind "prone" | "wing" | "downwind", o.kg poids pour la taille d'aile
+ *        o.kind "surf" | "prone" | "wing" | "downwind", o.kg poids pour la taille d'aile
  */
 export function brief(o) {
   const { spot, hours, now = new Date(), nc, obs = [], days, kind = "wing", kg = 75 } = o;
@@ -90,7 +90,7 @@ export function brief(o) {
     if (Math.abs(dS) < 4 && turn < 25 && gf < 1.45)
       add("ok", "✅", "Vent stable", `${r0(s0.s)} nds du ${compass(s0.d)} (${st.label}), stable jusqu'à ${hm(last.t)}. Profite.`);
     else {
-      if (dS >= 4) { const at = series.find((x) => x.s >= s0.s + 4); add("warn", "📈", "Le vent se renforce", `${r0(s0.s)} → ${r0(last.s)} nds d'ici ${hm(last.t)}${at ? `, nettement dès ${hm(at.t)}` : ""}.${(() => { if (kind === "prone" || kind === "kite") return ""; const mx = series.reduce((a, x) => (x.s > a.s ? x : a)), g = gearFor(mx.s, mx.g, { parawingOnly: kind === "downwind", kg }); return g ? ` Au plus fort (${r0(mx.s)} nds) : ${g.label.toLowerCase()}${g.note ? `, ${g.note}` : ""}.` : ""; })()}`); }
+      if (dS >= 4) { const at = series.find((x) => x.s >= s0.s + 4); add("warn", "📈", "Le vent se renforce", `${r0(s0.s)} → ${r0(last.s)} nds d'ici ${hm(last.t)}${at ? `, nettement dès ${hm(at.t)}` : ""}.${(() => { if (kind === "prone" || kind === "surf" || kind === "kite") return ""; const mx = series.reduce((a, x) => (x.s > a.s ? x : a)), g = gearFor(mx.s, mx.g, { parawingOnly: kind === "downwind", kg }); return g ? ` Au plus fort (${r0(mx.s)} nds) : ${g.label.toLowerCase()}${g.note ? `, ${g.note}` : ""}.` : ""; })()}`); }
       if (dS <= -4) { const at = series.find((x) => x.s <= s0.s - 4); add(kind === "wing" || kind === "downwind" ? "warn" : "info", "📉", "Le vent faiblit", `${r0(s0.s)} → ${r0(last.s)} nds d'ici ${hm(last.t)}${at ? `, baisse marquée vers ${hm(at.t)}` : ""}.${kind === "wing" ? " Garde une marge pour rentrer." : ""}`); }
       if (turn >= 25) add("warn", "🧭", "Le vent tourne", `Du ${compass(first[1].d)} au ${compass(end[1].d)} d'ici ${hm(last.t)} : à ${spot.short}, il passe ${shoreType(end[1].d, spot.facing).label}.`);
       if (gf >= 1.45 && gMax && gMax.g >= 18) add("warn", "💨", "Vent rafaleux", `Rafales jusqu'à ${r0(gMax.g)} nds vers ${hm(gMax.t)} pour ${r0(gMax.s)} nds de moyenne (écart ×${gf.toFixed(1).replace(".", ",")}).`);

@@ -54,6 +54,13 @@ button.small { padding: 4px 10px; font-size: .85rem; }
     <p class="muted"><a href="./">← Retour au Check</a></p>
   </header>
 
+  <section class="card" id="kinds-card">
+    <h2>Mes disciplines sur le site</h2>
+    <p class="muted">Check Détroit est centré sur le surf et le surf foil. Coche les autres disciplines pour voir aussi leurs fenêtres, leurs verdicts et leur briefing. Réglage gardé sur cet appareil, sans connexion.</p>
+    <div class="checks" id="k-list"></div>
+    <p class="msg" id="k-msg" role="status"></p>
+  </section>
+
   <section class="card" id="noconf" hidden>
     <h2>Pas encore branché</h2>
     <p class="muted">La base du groupe n'est pas encore configurée (fichier <code>config.js</code>).</p>
@@ -78,8 +85,8 @@ button.small { padding: 4px 10px; font-size: .85rem; }
       <div class="row">
         <label>Discipline
           <select id="s-disc">
-            <option value="prone">Surf foil</option><option value="wing">Wing</option><option value="parawing">Parawing</option>
-            <option value="downwind">Downwind</option><option value="kite">Surf kite</option><option value="surf">Surf</option>
+            <option value="surf">Surf</option><option value="prone">Surf foil</option><option value="wing">Wing</option><option value="parawing">Parawing</option>
+            <option value="downwind">Downwind</option><option value="kite">Surf kite</option>
           </select></label>
         <label>Taille des vagues
           <select id="s-size">
@@ -138,7 +145,7 @@ button.small { padding: 4px 10px; font-size: .85rem; }
 
 <script type="module">
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=2";
-import { SPOTS } from "./logic.js?v=29";
+import { SPOTS, KINDS, KIND_LABEL, DEFAULT_KINDS } from "./logic.js?v=30";
 
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -147,6 +154,16 @@ const DISC = { prone: "Surf foil", wing: "Wing", parawing: "Parawing", downwind:
 const SIZE = { flat: "plat", cheville: "cheville", genou: "genou", cuisse: "cuisse", taille: "taille", poitrine: "poitrine", tete: "tête", plus: "plus" };
 const spotName = (id) => SPOTS.find((s) => s.id === id)?.short || id;
 
+// Disciplines affichées sur le site (localStorage « kinds », lu par la page d'accueil).
+const getKinds = () => { try { const k = JSON.parse(localStorage.getItem("kinds")); return Array.isArray(k) && k.length ? k : DEFAULT_KINDS; } catch { return DEFAULT_KINDS; } };
+const setKinds = (k) => { try { localStorage.setItem("kinds", JSON.stringify(k)); } catch {} };
+KINDS.forEach((k) => $("k-list").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}"${getKinds().includes(k) ? " checked" : ""}> ${KIND_LABEL[k]}</label>`));
+$("k-list").addEventListener("change", () => {
+  const k = [...$("k-list").querySelectorAll("input:checked")].map((c) => c.value);
+  if (!k.length) { $("k-list").querySelector('[value="surf"]').checked = true; k.push("surf"); }
+  setKinds(k); say("k-msg", "Enregistré : " + k.map((x) => KIND_LABEL[x]).join(", ") + ". Recharge la page d'accueil.");
+});
+const toKinds = (disc) => [...new Set((disc || []).map((d) => (d === "parawing" ? "wing" : d)).filter((d) => KINDS.includes(d)))];
 for (const sel of [$("s-spot"), $("p-spot")]) SPOTS.forEach((s) => sel.add(new Option(s.name, s.id)));
 Object.entries(DISC).forEach(([k, v]) => $("p-disc").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}"> ${v}</label>`));
 let rating = 0;
@@ -176,6 +193,8 @@ async function loadProfile() {
   $("p-pseudo").value = data.pseudo || ""; $("p-spot").value = data.home_spot || "wimereux"; $("p-kg").value = data.weight_kg ?? "";
   $("p-disc").querySelectorAll("input").forEach((c) => { c.checked = (data.disciplines || []).includes(c.value); });
   $("s-spot").value = data.home_spot || "wimereux";
+  // Premier passage sur cet appareil : reprend les disciplines du profil.
+  if (localStorage.getItem("kinds") == null && toKinds(data.disciplines).length) { setKinds(toKinds(data.disciplines)); $("k-list").querySelectorAll("input").forEach((c) => { c.checked = getKinds().includes(c.value); }); }
   try { localStorage.setItem("home", JSON.stringify(data.home_spot)); if (data.weight_kg) localStorage.setItem("kg", JSON.stringify(data.weight_kg)); } catch {}
 }
 $("p-save").addEventListener("click", async () => {
@@ -183,6 +202,7 @@ $("p-save").addEventListener("click", async () => {
   const kg = $("p-kg").value ? +$("p-kg").value : null;
   const { error } = await sb.from("profiles").update({ pseudo: $("p-pseudo").value.trim() || "rider", home_spot: $("p-spot").value, weight_kg: kg, disciplines, updated_at: new Date().toISOString() }).eq("id", user.id);
   if (error) return say("p-msg", "Erreur : " + error.message, false);
+  if (toKinds(disciplines).length) { setKinds(toKinds(disciplines)); $("k-list").querySelectorAll("input").forEach((c) => { c.checked = getKinds().includes(c.value); }); }
   try { localStorage.setItem("home", JSON.stringify($("p-spot").value)); if (kg) localStorage.setItem("kg", JSON.stringify(kg)); } catch {}
   say("p-msg", "Profil enregistré. Ton spot favori s'ouvre maintenant en premier sur le Check.");
 });

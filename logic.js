@@ -67,6 +67,10 @@ export const WAVE_MODELS = [
 
 export const THRESHOLDS = {
   prone: { goPower: 1.5, goPeriod: 8, maybePower: 0.8, maybePeriod: 6.5, maxHs: 2.2 },
+  // Surf (planche classique, 02/01/2027) : il faut plus de taille et de tenue qu'en surf foil, qui se contente de petites
+  // vagues molles. Seuils de départ, à caler sur les sessions notées dans « Ma session ».
+  surf: { goPower: 2.5, goPeriod: 8, goHs: 0.7, maybePower: 1.2, maybePeriod: 6.5, maybeHs: 0.45, maxHs: 2.8,
+    longSwell: { goHs: 0.6, maybeHs: 0.4 }, windseaAlso: { goHs: 1.0, maybeHs: 0.7 }, windsea: { goHs: 1.0, goT: 5.5, maybeHs: 0.7, maybeT: 5 } },
   downwind: { paddle: 18, wing: 15, maxMean: 28, maxGust: 32, bumpsHs: 0.6, bumpsT: 4.5 },
   wing: { min: 12, max: 28, maxGust: 34 },
   kite: { min: 18, max: 35, maxGust: 42, minHs: 0.8 }, // surf kite, Cabrinha Drifter 5 m² : 20 à 35 nds (Henry, 19/11/2026)
@@ -310,8 +314,17 @@ const confidence = (c) => {
   return "faible";
 };
 
-export function evalProne(c, spot) {
-  if (spot.windsea) return evalProneWindsea(c, spot);
+// Surf (planche) : mêmes règles de spot (exposition, vent, marée, secteurs) que le surf foil, avec des seuils plus hauts.
+export const evalSurf = (c, spot) => evalProne(c, spot, "surf");
+// Planche de surf conseillée selon la taille (pas encore de quiver surf renseigné).
+export function boardFor(heff) {
+  if (heff < 0.8) return { label: "Longboard ou mousse", note: "petit et mou : du volume" };
+  if (heff < 1.5) return { label: "Shortboard ou fish", note: null };
+  return { label: "Shortboard, step-up si ça cogne", note: null };
+}
+export function evalProne(c, spot, mode = "prone") {
+  const SURF = mode === "surf";
+  if (spot.windsea) return evalProneWindsea(c, spot, mode);
   const swh = c.swh ?? 0, swp = c.swp ?? c.tm ?? 0, swd = c.swd ?? c.wwd;
   const outSector = spot.swellSector && swd != null && !inRange(swd, spot.swellSector);
   const exp = outSector ? 0 : swd == null ? 0.6 : (() => { const d = angDiff(swd, spot.facing); return d <= 45 ? 1 : d <= 75 ? 0.6 : d <= 100 ? 0.25 : 0; })();
@@ -321,12 +334,12 @@ export function evalProne(c, spot) {
   const w = c.wind ?? 0;
   const clean = w < 8 || ((st.key === "off" || st.key === "sideoff") && w <= 18) || (st.key === "side" && w <= 11);
   const messy = (st.key === "on" || st.key === "sideon") && w >= 12;
-  const T = THRESHOLDS.prone;
+  const T = THRESHOLDS[mode];
   let level = "no";
-  if (P >= T.goPower && swp >= T.goPeriod && clean && heff <= T.maxHs) level = "go";
-  else if (P >= T.maybePower && swp >= T.maybePeriod && !messy && heff <= T.maxHs + 0.5) level = "maybe";
+  if (P >= T.goPower && swp >= T.goPeriod && clean && heff <= T.maxHs && heff >= (T.goHs ?? 0)) level = "go";
+  else if (P >= T.maybePower && swp >= T.maybePeriod && !messy && heff <= T.maxHs + 0.5 && heff >= (T.maybeHs ?? 0)) level = "maybe";
   // Mer du vent résiduelle (réglage par spot) : mer totale du secteur, vent retombé
-  const WA = spot.windseaAlso;
+  const WA = spot.windseaAlso && (SURF ? { ...spot.windseaAlso, ...T.windseaAlso } : spot.windseaAlso);
   let extraWhy = null;
   if (WA && level !== "go") {
     const hs = c.hs ?? 0, tm = c.tm ?? 0, d = c.wd ?? c.wwd;
@@ -337,7 +350,7 @@ export function evalProne(c, spot) {
     }
   }
   // Petite houle longue + vent propre (réglage par spot)
-  const LS = spot.longSwell;
+  const LS = spot.longSwell && (SURF ? { ...spot.longSwell, ...T.longSwell } : spot.longSwell);
   if (LS && clean && swp >= LS.minT) {
     if (heff >= LS.goHs) level = "go";
     else if (heff >= LS.maybeHs && level === "no") { level = "maybe"; }
@@ -365,15 +378,18 @@ export function evalProne(c, spot) {
   if (heff > T.maxHs) why.push("trop gros");
   if (spot.sub && level !== "no" && c.wind >= 5 && c.wdir != null && !inRange(c.wdir, spot.sub.offshore))
     why.push(`${spot.sub.name} : vent de travers, préfère ${spot.sub.best}`);
-  const foil = level === "no" ? null : foilFor("prone", { heff, T: swp });
+  const foil = level === "no" || SURF ? null : foilFor("prone", { heff, T: swp });
+  const board = level === "no" || !SURF ? null : boardFor(heff);
   if (foil) why.push(`foil ${foil.label}${foil.note ? ` — ${foil.note}` : ""}`);
-  return { level, score: Math.min(100, Math.round((P / 3) * 60 + (clean ? 30 : 0) + Math.min(10, swp))), P: round(P), heff: round(heff), swp: round(swp, 0), foil, why };
+  if (board) why.push(`${board.label}${board.note ? ` — ${board.note}` : ""}`);
+  return { level, score: Math.min(100, Math.round((P / (SURF ? 5 : 3)) * 60 + (clean ? 30 : 0) + Math.min(10, swp))), P: round(P), heff: round(heff), swp: round(swp, 0), foil, board, why };
 }
 
 // Spots de mer du vent (Calais) : mer totale (houle + mer du vent) venant du secteur N à E, périodes courtes acceptées,
 // et seulement dans la fenêtre de marée du spot.
-function evalProneWindsea(c, spot) {
-  const Z = spot.windsea;
+function evalProneWindsea(c, spot, mode = "prone") {
+  const SURF = mode === "surf";
+  const Z = SURF ? { ...spot.windsea, ...THRESHOLDS.surf.windsea } : spot.windsea;
   const hs = c.hs ?? 0, tm = c.tm ?? 0, d = c.wd ?? c.wwd ?? c.swd;
   const exp = d == null ? 0.6 : inRange(d, Z.sector) ? 1 : 0.3;
   const heff = hs * exp, P = power(heff, tm);
@@ -383,7 +399,7 @@ function evalProneWindsea(c, spot) {
   const clean = w < 8 || ((st.key === "off" || st.key === "sideoff") && w <= 18) || (st.key === "side" && w <= Z.sideMax);
   const messy = (st.key === "on" || st.key === "sideon") && w >= 14;
   let level = "no";
-  if (heff >= Z.goHs && tm >= Z.goT && clean && heff <= THRESHOLDS.prone.maxHs) level = "go";
+  if (heff >= Z.goHs && tm >= Z.goT && clean && heff <= THRESHOLDS[mode].maxHs) level = "go";
   else if (heff >= Z.maybeHs && tm >= Z.maybeT && !messy) level = "maybe";
   const why = [`mer ${round(heff)} m · ${round(tm, 1)} s ${compass(d)}`, `vent ${round(w, 0)} nds ${compass(c.wdir)} ${st.label || ""}`.trim()];
   if (messy) why.push("trop haché");
@@ -393,9 +409,11 @@ function evalProneWindsea(c, spot) {
     else why.push(c.pmMin < 0 ? `PM dans ${fmtMin(-c.pmMin)}` : `PM il y a ${fmtMin(c.pmMin)}`);
   }
   const score = level === "no" ? 0 : Math.min(100, Math.round(heff * 50 + (clean ? 30 : 0) + Math.min(10, tm)));
-  const foil = level === "no" ? null : foilFor("prone", { heff, T: tm });
+  const foil = level === "no" || SURF ? null : foilFor("prone", { heff, T: tm });
+  const board = level === "no" || !SURF ? null : boardFor(heff);
   if (foil) why.push(`foil ${foil.label}`);
-  return { level, score, P: round(P), heff: round(heff), swp: round(tm, 1), foil, why };
+  if (board) why.push(board.label);
+  return { level, score, P: round(P), heff: round(heff), swp: round(tm, 1), foil, board, why };
 }
 const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`);
 
@@ -515,17 +533,24 @@ export const wingSize = (kt, kg = 75) => {
 
 // Toutes les disciplines d'un spot pour une heure donnée (homespot, barre des 3 jours, carte).
 // Disciplines proposées sur un spot : liste explicite (kinds) ou, par défaut, tout sauf restriction proneOnly.
-export const spotHas = (s, k) => (s.kinds ? s.kinds.includes(k) : k === "prone" || !s.proneOnly);
+export const spotHas = (s, k) => (s.kinds ? s.kinds.includes(k) : k === "prone" || k === "surf" || !s.proneOnly);
+// Disciplines : le site est centré surf et surf foil ; les autres s'activent dans « Mon compte » (02/01/2027).
+export const KINDS = ["surf", "prone", "wing", "downwind", "kite"];
+export const KIND_LABEL = { surf: "Surf", prone: "Surf foil", wing: "Wing / parawing", downwind: "Downwind", kite: "Surf kite" };
+export const DEFAULT_KINDS = ["surf", "prone"];
 
-export function evalHour(spotId, h, days, weight = 75) {
+export function evalHour(spotId, h, days, weight = 75, kinds = KINDS) {
   const s = SPOTS.find((x) => x.id === spotId);
   const day = isDay(h.t, days);
+  const on = (k) => kinds.includes(k) && spotHas(s, k);
   const items = [
-    ...(spotHas(s, "prone") ? [{ kind: "prone", label: "Surf foil", ...evalProne(h.c, s) }] : []),
-    ...(spotHas(s, "wing") ? [{ kind: "wing", label: "Wing", ...evalWing(h.c, s, weight) }] : []),
-    ...(spotHas(s, "kite") ? [{ kind: "kite", label: "Surf kite", ...evalKite(h.c, s) }] : []),
-    ...RUNS.filter((r) => r.spot === spotId).map((r) => ({ kind: "downwind", label: `Downwind ${r.name}`, run: r.id, ...evalDownwind(h.c, r) })),
+    ...(on("surf") ? [{ kind: "surf", label: "Surf", ...evalSurf(h.c, s) }] : []),
+    ...(on("prone") ? [{ kind: "prone", label: "Surf foil", ...evalProne(h.c, s) }] : []),
+    ...(on("wing") ? [{ kind: "wing", label: "Wing", ...evalWing(h.c, s, weight) }] : []),
+    ...(on("kite") ? [{ kind: "kite", label: "Surf kite", ...evalKite(h.c, s) }] : []),
+    ...RUNS.filter((r) => r.spot === spotId && kinds.includes("downwind")).map((r) => ({ kind: "downwind", label: `Downwind ${r.name}`, run: r.id, ...evalDownwind(h.c, r) })),
   ].map((x) => (day ? x : { ...x, level: "no" }));
+  if (!items.length) items.push({ kind: kinds[0] || "surf", label: KIND_LABEL[kinds[0]] || "Surf", level: "no", score: 0, why: [] });
   const best = items.reduce((m, x) => (LV[x.level] > LV[m.level] || (LV[x.level] === LV[m.level] && (x.score ?? 0) > (m.score ?? 0)) ? x : m), items[0]);
   return { day, items, best, level: best.level };
 }
@@ -550,16 +575,18 @@ function windowsFrom(hours, evalFn, meta, days, nowIso, endIso) {
   return out.filter((w) => w.hours >= 2 || w.level === "go");
 }
 
-export function analyse(spots, days, { now = new Date(), weight = 75, horizonH = 78 } = {}) {
+export function analyse(spots, days, { now = new Date(), weight = 75, horizonH = 78, kinds = KINDS } = {}) {
   const nowIso = toLocalIso(now), endIso = toLocalIso(new Date(now.getTime() + horizonH * 3600e3));
   const wins = [];
   SPOTS.forEach((s) => {
     const hrs = spots[s.id].hours;
-    if (spotHas(s, "prone")) wins.push(...windowsFrom(hrs, (c) => evalProne(c, s), { kind: "prone", label: "Surf foil", where: s.short, spot: s.id }, days, nowIso, endIso));
-    if (spotHas(s, "wing")) wins.push(...windowsFrom(hrs, (c) => evalWing(c, s, weight), { kind: "wing", label: "Wing", where: s.short, spot: s.id }, days, nowIso, endIso));
-    if (spotHas(s, "kite")) wins.push(...windowsFrom(hrs, (c) => evalKite(c, s), { kind: "kite", label: "Surf kite", where: s.short, spot: s.id }, days, nowIso, endIso));
+    const on = (k) => kinds.includes(k) && spotHas(s, k);
+    if (on("surf")) wins.push(...windowsFrom(hrs, (c) => evalSurf(c, s), { kind: "surf", label: "Surf", where: s.short, spot: s.id }, days, nowIso, endIso));
+    if (on("prone")) wins.push(...windowsFrom(hrs, (c) => evalProne(c, s), { kind: "prone", label: "Surf foil", where: s.short, spot: s.id }, days, nowIso, endIso));
+    if (on("wing")) wins.push(...windowsFrom(hrs, (c) => evalWing(c, s, weight), { kind: "wing", label: "Wing", where: s.short, spot: s.id }, days, nowIso, endIso));
+    if (on("kite")) wins.push(...windowsFrom(hrs, (c) => evalKite(c, s), { kind: "kite", label: "Surf kite", where: s.short, spot: s.id }, days, nowIso, endIso));
   });
-  RUNS.forEach((r) => {
+  if (kinds.includes("downwind")) RUNS.forEach((r) => {
     wins.push(...windowsFrom(spots[r.spot].hours, (c) => evalDownwind(c, r), { kind: "downwind", label: "Downwind", where: r.name, run: r.id, spot: r.spot }, days, nowIso, endIso));
   });
   wins.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : LV[b.level] - LV[a.level]));

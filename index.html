@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check Détroit</title>
-<meta name="description" content="Conditions de foil dans le détroit du Pas-de-Calais : surf foil, downwind, wing.">
+<meta name="description" content="Surf et surf foil sur la Côte d'Opale, d'Hardelot à Calais : fenêtres, houle, marée et briefing avant l'eau.">
 <meta name="theme-color" content="#10232e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -170,7 +170,7 @@ section { display: grid; gap: 10px; }
   <header>
     <div>
       <h1>Check Détroit</h1>
-      <p class="sub">Foil sur la Côte d'Opale, d'Hardelot à Calais : surf foil, downwind, wing. · <a href="compte.html" style="color:var(--sea);font-weight:600">Mon compte · Ma session</a></p>
+      <p class="sub">Surf et surf foil sur la Côte d'Opale, d'Hardelot à Calais<span id="sub-more"></span> · <a href="compte.html" style="color:var(--sea);font-weight:600">Mon compte · Ma session · Mes disciplines</a></p>
     </div>
     <div class="checkrow">
       <button class="check" id="check" type="button">Check</button>
@@ -192,7 +192,6 @@ section { display: grid; gap: 10px; }
     <div class="brief" id="brief">
       <div class="briefbar">
         <div class="seg" role="group" aria-label="Discipline">
-          <button type="button" data-kind="prone">Surf foil</button><button type="button" data-kind="wing">Wing / parawing</button><button type="button" data-kind="downwind">Downwind</button>
         </div>
         <button type="button" class="linkbtn" id="brief-go">Actualiser</button>
       </div>
@@ -207,7 +206,7 @@ section { display: grid; gap: 10px; }
       <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--go)"></i> spot GO</span>
       <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--maybe)"></i> limite</span>
       <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--no)"></i> rien</span>
-      <span>○ bouée · ➤ vent mesuré (la flèche va dans le sens du vent) · pointillés : parcours de downwind jouables · zoome pour voir les noms et les vitesses</span>
+      <span>○ bouée · ➤ vent mesuré (la flèche va dans le sens du vent)<span id="leg-dw"> · pointillés : parcours de downwind jouables</span> · zoome pour voir les noms et les vitesses</span>
     </div>
   </section>
 
@@ -230,10 +229,6 @@ section { display: grid; gap: 10px; }
     <h2 id="h-win">Prochaines fenêtres · 3 jours</h2>
     <div class="filters" role="group" aria-label="Filtrer par discipline">
       <button class="chip" type="button" data-f="all" aria-pressed="true">Tout</button>
-      <button class="chip" type="button" data-f="prone" aria-pressed="false">Surf foil</button>
-      <button class="chip" type="button" data-f="downwind" aria-pressed="false">Downwind</button>
-      <button class="chip" type="button" data-f="wing" aria-pressed="false">Wing</button>
-      <button class="chip" type="button" data-f="kite" aria-pressed="false">Surf kite</button>
     </div>
     <div class="wins" id="wins"><div class="empty">Les créneaux jouables de jour, avec le support conseillé, s'afficheront ici.</div></div>
   </section>
@@ -273,12 +268,12 @@ section { display: grid; gap: 10px; }
       <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">Météo-France, données d'observation (sémaphores)</a>
     </div>
     <p class="note">Prévisions : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, à partir des modèles de Météo-France (AROME, MFWAM), DWD (ICON-D2, ICON-EWAM), ECMWF (IFS, WAM) et NOAA (GFS, GFS-Wave). Consensus pondéré : AROME et EWAM pèsent le plus, d'après nos comparaisons avec la bouée. Les marées affichées sont celles du modèle, à vérifier sur SHOM.</p>
-    <p class="note"><strong>La mesure prime sur la prévision.</strong> Les modèles ratent souvent la houle longue : regarde la bouée avant de partir. Sécurité : jamais seul, VHF ou téléphone étanche, et pas de vent side-offshore ou offshore en downwind.</p>
+    <p class="note"><strong>La mesure prime sur la prévision.</strong> Les modèles ratent souvent la houle longue : regarde la bouée avant de partir. Sécurité : jamais seul, attention aux courants de marée et aux baïnes, et pas de vent side-offshore ou offshore en downwind.</p>
   </section>
 </div>
 
 <script type="module">
-import { SPOTS, RUNS, WIND_MODELS, WAVE_MODELS, LV, spotHas, evalKite, fetchAll, buildHours, analyse, daylight, isDay, evalProne, evalDownwind, evalWing, evalHour, shoreType, compass, power, nowHour, wingSize, toLocalIso } from "./logic.js?v=29";
+import { SPOTS, RUNS, WIND_MODELS, WAVE_MODELS, LV, spotHas, evalKite, fetchAll, buildHours, analyse, daylight, isDay, evalProne, evalSurf, evalDownwind, evalWing, evalHour, shoreType, compass, power, nowHour, wingSize, toLocalIso, KINDS, KIND_LABEL, DEFAULT_KINDS } from "./logic.js?v=30";
 
 // Vignettes SHOM isolées dans un cadre : leur script ne peut plus bloquer ni casser la page.
 document.querySelectorAll("iframe.shom").forEach((f) => {
@@ -305,6 +300,16 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 const r1 = (x) => (x == null ? "—" : (Math.round(x * 10) / 10).toLocaleString("fr-FR"));
 const r0 = (x) => (x == null ? "—" : Math.round(x).toString());
 const LBL = { go: "GO", maybe: "Limite", no: "Non" };
+// Disciplines affichées : surf et surf foil par défaut ; wing, downwind et kite s'activent dans « Mon compte ».
+const ON = (() => { const k = store.get("kinds", DEFAULT_KINDS); const v = Array.isArray(k) ? KINDS.filter((x) => k.includes(x)) : []; return v.length ? v : DEFAULT_KINDS; })();
+const has = (k) => ON.includes(k);
+const CHIP = { surf: "Surf", prone: "Surf foil", downwind: "Downwind", wing: "Wing", kite: "Surf kite" };
+{ const extra = KINDS.filter((k) => has(k) && k !== "surf" && k !== "prone").map((k) => CHIP[k].toLowerCase()); $("sub-more").textContent = extra.length ? " · aussi " + extra.join(", ") : ""; }
+if (!has("downwind")) $("leg-dw").hidden = true;
+if (ON.length > 1) ON.forEach((k) => $("wins").previousElementSibling.insertAdjacentHTML("beforeend", `<button class="chip" type="button" data-f="${k}" aria-pressed="false">${CHIP[k]}</button>`));
+else $("wins").previousElementSibling.hidden = true;
+const BRIEF_KINDS = ON.filter((k) => k !== "kite");
+document.querySelector(".seg").innerHTML = (BRIEF_KINDS.length ? BRIEF_KINDS : ["surf"]).map((k) => `<button type="button" data-kind="${k}">${KIND_LABEL[k]}</button>`).join("");
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", timeZone: "UTC" });
 const fmtDay = (t) => dayFmt.format(new Date(t.slice(0, 10) + "T12:00Z"));
 const hh = (t) => t.slice(11, 13) + "h";
@@ -346,7 +351,7 @@ $("check").addEventListener("click", check);
 
 function refresh() {
   const kg = +$("kg").value || 75;
-  state.wins = analyse(state.spots, state.days, { weight: kg });
+  state.wins = analyse(state.spots, state.days, { weight: kg, kinds: ON });
   renderNow(kg); renderWins(); renderDetail(); renderHero(); renderMap(); renderBrief(false);
 }
 
@@ -357,14 +362,16 @@ function renderNow(kg) {
     const h = nowHour(state.spots, s.id); if (!h) return "";
     const c = h.c, day = isDay(h.t, state.days);
     const st = c.wdir == null ? null : shoreType(c.wdir, s.facing);
-    const p = evalProne(c, s), w = evalWing(c, s, kg);
-    const runs = RUNS.filter((r) => r.spot === s.id).map((r) => ({ r, e: evalDownwind(c, r) })).filter((x) => x.e.level !== "no");
+    const on = (k) => has(k) && spotHas(s, k);
+    const runs = has("downwind") ? RUNS.filter((r) => r.spot === s.id).map((r) => ({ r, e: evalDownwind(c, r) })).filter((x) => x.e.level !== "no") : [];
     const v = [];
-    if (spotHas(s, "prone")) v.push(verdict(day ? p.level : "no", "Surf foil"));
-    if (spotHas(s, "wing")) v.push(verdict(day ? w.level : "no", w.gear && w.level !== "no" ? w.gear.label : "Wing / parawing"));
-    if (spotHas(s, "kite")) { const k = evalKite(c, s); v.push(verdict(day ? k.level : "no", "Surf kite")); }
+    if (on("surf")) { const x = evalSurf(c, s); v.push(verdict(day ? x.level : "no", "Surf")); }
+    if (on("prone")) { const p = evalProne(c, s); v.push(verdict(day ? p.level : "no", "Surf foil")); }
+    if (on("wing")) { const w = evalWing(c, s, kg); v.push(verdict(day ? w.level : "no", w.gear && w.level !== "no" ? w.gear.label : "Wing / parawing")); }
+    if (on("kite")) { const k = evalKite(c, s); v.push(verdict(day ? k.level : "no", "Surf kite")); }
     runs.forEach(({ r, e }) => v.push(verdict(day ? e.level : "no", `DW ${r.name}${e.gear ? ` (${e.gear.label.replace("Parawing", "parawing")})` : ""}`)));
-    if (!runs.length && !s.proneOnly && !s.kinds) v.push(verdict("no", "Downwind"));
+    if (has("downwind") && !runs.length && !s.proneOnly && !s.kinds) v.push(verdict("no", "Downwind"));
+    if (!v.length) return "";
     return `<article class="card"><h3>${s.name}</h3>
       <dl class="kv">
         <dt>Vent</dt><dd>${r0(c.wind)} nds (raf. ${r0(c.gust)}) ${compass(c.wdir)}${st ? " · " + st.label : ""}</dd>
@@ -389,7 +396,8 @@ function renderWins() {
     let support = "";
     if (w.kind === "downwind") support = b.gear ? `Départ ${b.gear.label.replace("Parawing", "parawing")}, voile rangée ensuite` : "Départ parawing";
     if (w.kind === "wing") support = b.gear ? b.gear.label + (b.gear.note ? ` (${b.gear.note})` : "") : "Wing";
-    if (w.kind === "prone") support = "Planche de surf foil, grande aile";
+    if (w.kind === "prone") support = b.foil ? `Foil ${b.foil.label}` : "Planche de surf foil, grande aile";
+    if (w.kind === "surf") support = b.board ? b.board.label : "Surf";
     const same = w.start.slice(0, 10) === w.end.slice(0, 10);
     const when = same ? `${fmtDay(w.start)} · ${hh(w.start)}–${hh(w.end)}` : `${fmtDay(w.start)} ${hh(w.start)} → ${fmtDay(w.end)} ${hh(w.end)}`;
     return `<article class="win ${w.level}"><div class="bar"></div><div class="body">
@@ -435,6 +443,7 @@ const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 function kindText(x) {
   if (x.kind === "kite") return "Surf kite";
+  if (x.kind === "surf") return "Surf";
   if (x.kind === "wing") return x.gear ? x.gear.label : "Wing / parawing";
   if (x.kind === "downwind") return `${x.label}${x.gear ? ` (départ ${x.gear.label.replace("Parawing", "parawing")})` : ""}`;
   return "Surf foil";
@@ -447,7 +456,7 @@ function renderHero() {
   let headline = `<div class="big no">Check en cours…</div>`, next = "", strip = "";
   if (state.spots) {
     const h = nowHour(state.spots, id);
-    const e = evalHour(id, h, state.days, kg);
+    const e = evalHour(id, h, state.days, kg, ON);
     const goes = e.items.filter((x) => x.level !== "no").sort((a, b) => LV[b.level] - LV[a.level]);
     if (!e.day) headline = `<div class="big no">Nuit</div><div class="sub2">Pas de session conseillée avant le lever du jour.</div>`;
     else if (goes.length) headline = `<div class="big ${goes[0].level}">${goes[0].level === "go" ? "GO" : "Limite"} · ${esc(kindText(goes[0]))}</div>
@@ -502,7 +511,8 @@ function renderStrip(id, kg) {
   const S = SPOTS.find((s) => s.id === id);
   const H = state.spots[id].hours, nowT = nowHour(state.spots, id).t;
   const days = [...new Set(H.map((h) => h.t.slice(0, 10)))].filter((d) => d >= nowT.slice(0, 10)).slice(0, 3);
-  const letter = { prone: "S", wing: "W", downwind: "D", kite: "K" };
+  const letter = { surf: "S", prone: "F", wing: "W", downwind: "D", kite: "K" };
+  const legendKinds = { surf: "S surf", prone: "F surf foil", downwind: "D downwind", wing: "W wing / parawing", kite: "K surf kite" };
   let selInfo = "";
   const rows = days.map((d) => {
     const cells = [], winds = [];
@@ -515,7 +525,7 @@ function renderStrip(id, kg) {
       const stw = wd == null ? null : shoreType(wd, S.facing);
       const offc = stw && (stw.key === "off" || stw.key === "sideoff");
       winds.push(wd == null ? `<span></span>` : `<span class="wcell${offc ? " off" : ""}${isDay(t, state.days) ? "" : " dim"}" title="${Math.round(ws)} nds du ${compass(wd)} (${stw.label})">${arrowSvg(wd, "warr")}<b>${Math.round(ws)}</b></span>`);
-      const e = evalHour(id, h, state.days, kg);
+      const e = evalHour(id, h, state.days, kg, ON);
       const cls = !e.day ? "night" : e.level;
       const label = e.day && e.level !== "no" ? letter[e.best.kind] : "";
       const isSel = state.sel === t;
@@ -528,12 +538,13 @@ function renderStrip(id, kg) {
   });
   const hours = `<div class="hours"><span></span>${Array.from({ length: 16 }, (_, k) => `<span>${(k + 6) % 3 === 0 ? k + 6 : ""}</span>`).join("")}</div>`;
   return `<div class="strip">${hours}${rows.join("")}
-    <div class="legend"><span><i style="background:var(--go)"></i>GO</span><span><i style="background:var(--maybe)"></i>Limite</span><span><i style="background:var(--no-bg);border:1px solid var(--line)"></i>Rien</span><span>S surf foil · D downwind · W wing / parawing · K surf kite · touche une case pour le détail</span><span>➤ sens du vent et vitesse en nœuds · <b style="color:#d64545">rouge</b> = vent de terre</span></div>
+    <div class="legend"><span><i style="background:var(--go)"></i>GO</span><span><i style="background:var(--maybe)"></i>Limite</span><span><i style="background:var(--no-bg);border:1px solid var(--line)"></i>Rien</span><span>${ON.map((k) => legendKinds[k]).join(" · ")} · touche une case pour le détail</span><span>➤ sens du vent et vitesse en nœuds · <b style="color:#d64545">rouge</b> = vent de terre</span></div>
     <div class="celldetail">${selInfo}</div></div>`;
 }
 
 // ---------- Briefing « je pars à l'eau » ----------
-let briefMod = null, briefKind = store.get("briefKind", "wing"), briefReq = 0;
+let briefMod = null, briefKind = store.get("briefKind", "surf"), briefReq = 0;
+if (!BRIEF_KINDS.includes(briefKind)) briefKind = BRIEF_KINDS[0] || "surf";
 const ncCache = {};
 function setKind(k) { briefKind = k; store.set("briefKind", k); document.querySelectorAll(".seg [data-kind]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === k))); }
 setKind(briefKind);
@@ -559,7 +570,7 @@ async function renderBrief(force) {
   if (!state.spots || !S) return;
   const req = ++briefReq;
   try {
-    if (!briefMod) briefMod = await import("./briefing.js?v=29");
+    if (!briefMod) briefMod = await import("./briefing.js?v=30");
     if (force || !ncCache[id] || Date.now() - ncCache[id].at > 10 * 60e3) {
       $("brief-out").innerHTML = `<div class="empty">Briefing en cours…</div>`;
       ncCache[id] = { at: Date.now(), nc: await briefMod.fetchNowcast(S) };
@@ -607,9 +618,9 @@ function renderMap() {
   const home = $("home").value, kg = +$("kg").value || 75;
   const icon = (html, size = [60, 44], anchor) => L.divIcon({ html, className: "", iconSize: size, iconAnchor: anchor || [size[0] / 2, 13] });
   // Parcours de downwind jouables maintenant
-  if (state.spots) RUNS.forEach((r) => {
+  if (state.spots && has("downwind")) RUNS.forEach((r) => {
     const h = nowHour(state.spots, r.spot); if (!h || !r.line) return;
-    const e = evalHour(r.spot, h, state.days, kg).items.find((x) => x.run === r.id);
+    const e = evalHour(r.spot, h, state.days, kg, ON).items.find((x) => x.run === r.id);
     if (!e || e.level === "no") return;
     L.polyline(r.line, { color: e.level === "go" ? "#2c8a57" : "#b9801a", weight: 4, dashArray: "8 8" })
       .bindPopup(`<h4>${esc(r.name)}</h4>${LBL[e.level]} · ${esc((e.why || []).join(" · "))}`).addTo(layers);
@@ -618,7 +629,7 @@ function renderMap() {
   SPOTS.forEach((s) => {
     let lvl = "no", pop = `<h4>${esc(s.name)}</h4>`;
     if (state.spots) {
-      const e = evalHour(s.id, nowHour(state.spots, s.id), state.days, kg);
+      const e = evalHour(s.id, nowHour(state.spots, s.id), state.days, kg, ON);
       lvl = e.level;
       pop += e.day ? e.items.map((x) => `${esc(kindText(x))} : <b>${LBL[x.level]}</b>`).join("<br>") + `<br><span class="note">${esc((e.best.why || []).join(" · "))}</span>` : "Nuit";
       const n = state.wins.find((w) => w.spot === s.id && w.level === "go");
